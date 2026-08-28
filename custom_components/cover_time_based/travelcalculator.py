@@ -127,7 +127,22 @@ class TravelCalculator:
 
     def position_reached(self) -> bool:
         """Return if cover has reached designated position."""
-        return self.current_position() == self._travel_to_position
+        relative_position = self._travel_to_position - self.current_position()
+        return self.position_reached_or_exceeded(relative_position)
+
+    def position_reached_or_exceeded(self, relative_position: int) -> bool:
+        """Return if designated position was reached."""
+        if (
+            relative_position <= 0
+            and self.travel_direction == TravelStatus.DIRECTION_DOWN
+        ):
+            return True
+        if (
+            relative_position >= 0
+            and self.travel_direction == TravelStatus.DIRECTION_UP
+        ):
+            return True
+        return False
 
     def is_open(self) -> bool:
         """Return if cover is (fully) open."""
@@ -143,21 +158,7 @@ class TravelCalculator:
             return self._last_known_position
         relative_position = self._travel_to_position - self._last_known_position
 
-        def position_reached_or_exceeded(relative_position: int) -> bool:
-            """Return if designated position was reached."""
-            if (
-                relative_position <= 0
-                and self.travel_direction == TravelStatus.DIRECTION_DOWN
-            ):
-                return True
-            if (
-                relative_position >= 0
-                and self.travel_direction == TravelStatus.DIRECTION_UP
-            ):
-                return True
-            return False
-
-        if position_reached_or_exceeded(relative_position):
+        if self.position_reached_or_exceeded(relative_position):
             return self._travel_to_position
 
         remaining_travel_time = self.calculate_travel_time(
