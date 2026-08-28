@@ -369,8 +369,9 @@ class CoverTimeBased(CoverEntity, RestoreEntity):
             return
         if kwargs.get("handle_command") is not False:
             await self._async_handle_command(SERVICE_CLOSE_COVER)
-        self.tc.start_travel_up()
-        self.start_auto_updater()
+        if not self.tc.is_traveling():
+            self.tc.start_travel_up()
+            self.start_auto_updater()
 
     async def async_open_cover(self, **kwargs):
         """Turn the device open."""
@@ -380,8 +381,9 @@ class CoverTimeBased(CoverEntity, RestoreEntity):
             return
         if kwargs.get("handle_command") is not False:
             await self._async_handle_command(SERVICE_OPEN_COVER)
-        self.tc.start_travel_down()
-        self.start_auto_updater()
+        if not self.tc.is_traveling():
+            self.tc.start_travel_down()
+            self.start_auto_updater()
 
     async def async_stop_cover(self, **kwargs):
         """Turn the device stop."""
